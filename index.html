@@ -8,7 +8,34 @@
     <!-- <script src="pacman.js"></script> -->
 </head>
 <body>
+    <body>
+
+    <div class="game-container">
+
     <canvas id="board"></canvas>
+
+    <div class="controls">
+
+        <div class="top-buttons">
+            <button onclick="startGame()">Start</button>
+            <button onclick="pauseGame()">Pause</button>
+        </div>
+
+        <div class="mobile-controls">
+            <button onclick="setDirection('U')">⬆</button>
+
+            <div class="middle-row">
+                <button onclick="setDirection('L')">⬅</button>
+                <button onclick="setDirection('D')">⬇</button>
+                <button onclick="setDirection('R')">➡</button>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
     <script src="pacman.js"></script>
 </body>
 </html>
