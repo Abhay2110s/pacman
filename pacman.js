@@ -65,6 +65,7 @@ let lives = 3;
 let gameOver = false;
 let gameStarted = false;
 let paused = false;
+let gameWon = false;
 
 window.onload = function () {
 
@@ -78,13 +79,7 @@ window.onload = function () {
     loadImages();
     loadMap();
 
-    for (let ghost of ghosts.values()) {
-
-        const newDirection =
-            directions[Math.floor(Math.random() * 4)];
-
-        ghost.updateDirection(newDirection);
-    }
+    spawnGhosts();
 
     requestAnimationFrame(update);
 
@@ -138,58 +133,54 @@ function loadMap() {
             const y = r * tileSize;
 
             if (tileMapChar == 'X') {
-
-                const wall =
-                    new Block(wallImage, x, y, tileSize, tileSize);
-
-                walls.add(wall);
+                walls.add(new Block(wallImage, x, y, tileSize, tileSize));
             }
-
             else if (tileMapChar == 'b') {
-
-                const ghost =
-                    new Block(blueGhostImage, x, y, tileSize, tileSize);
-
-                ghosts.add(ghost);
+                ghosts.add(new Block(blueGhostImage, x, y, tileSize, tileSize));
             }
-
             else if (tileMapChar == 'o') {
-
-                const ghost =
-                    new Block(orangeGhostImage, x, y, tileSize, tileSize);
-
-                ghosts.add(ghost);
+                ghosts.add(new Block(orangeGhostImage, x, y, tileSize, tileSize));
             }
-
             else if (tileMapChar == 'p') {
-
-                const ghost =
-                    new Block(pinkGhostImage, x, y, tileSize, tileSize);
-
-                ghosts.add(ghost);
+                ghosts.add(new Block(pinkGhostImage, x, y, tileSize, tileSize));
             }
-
             else if (tileMapChar == 'r') {
-
-                const ghost =
-                    new Block(redGhostImage, x, y, tileSize, tileSize);
-
-                ghosts.add(ghost);
+                ghosts.add(new Block(redGhostImage, x, y, tileSize, tileSize));
             }
-
             else if (tileMapChar == 'P') {
-
-                pacman =
-                    new Block(pacmanRightImage, x, y, tileSize, tileSize);
+                pacman = new Block(pacmanRightImage, x, y, tileSize, tileSize);
             }
-
             else if (tileMapChar == ' ') {
-
-                const food =
-                    new Block(null, x + 11, y + 11, 4, 4);
-
-                foods.add(food);
+                foods.add(new Block(null, x + 11, y + 11, 4, 4));
             }
+        }
+    }
+}
+
+// Spawn ghosts with forced vertical start direction so they leave the middle row immediately
+function spawnGhosts() {
+
+    for (let ghost of ghosts.values()) {
+
+        let newDirection = directions[Math.floor(Math.random() * 4)];
+
+        if (newDirection == 'L' || newDirection == 'R') {
+
+            const first  = Math.random() < 0.5 ? 'U' : 'D';
+            const second = first == 'U' ? 'D' : 'U';
+
+            ghost.updateDirection(first);
+
+            if (ghost.direction != first) {
+                ghost.updateDirection(second);
+            }
+
+            if (ghost.direction != first && ghost.direction != second) {
+                ghost.updateDirection(newDirection);
+            }
+
+        } else {
+            ghost.updateDirection(newDirection);
         }
     }
 }
@@ -197,13 +188,12 @@ function loadMap() {
 function update() {
 
     if (!gameStarted) {
-
         drawStartScreen();
         requestAnimationFrame(update);
         return;
     }
 
-    if (!paused && !gameOver) {
+    if (!paused && !gameOver && !gameWon) {
         move();
     }
 
@@ -222,59 +212,28 @@ function draw() {
 
     //walls
     for (let wall of walls.values()) {
-
-        context.drawImage(
-            wall.image,
-            wall.x,
-            wall.y,
-            wall.width,
-            wall.height
-        );
+        context.drawImage(wall.image, wall.x, wall.y, wall.width, wall.height);
     }
 
     //foods
     context.fillStyle = "#ffd700";
-
     for (let food of foods.values()) {
-
-        context.fillRect(
-            food.x,
-            food.y,
-            food.width,
-            food.height
-        );
+        context.fillRect(food.x, food.y, food.width, food.height);
     }
 
     //ghosts
     for (let ghost of ghosts.values()) {
-
-        context.drawImage(
-            ghost.image,
-            ghost.x,
-            ghost.y,
-            ghost.width,
-            ghost.height
-        );
+        context.drawImage(ghost.image, ghost.x, ghost.y, ghost.width, ghost.height);
     }
 
     //pacman
-    context.drawImage(
-        pacman.image,
-        pacman.x,
-        pacman.y,
-        pacman.width,
-        pacman.height
-    );
+    context.drawImage(pacman.image, pacman.x, pacman.y, pacman.width, pacman.height);
 
     //score
-    context.fillStyle = "#00ffff";
-    context.font = "18px Arial";
-
-    context.fillText(
-        "Lives : " + lives + "   Score : " + score,
-        20,
-        20
-    );
+    context.fillStyle = "yellow";
+    context.font = "20px Arial";
+    context.fillText("Lives: " + lives, 20, 25);
+    context.fillText("Score: " + score, 150, 25);
 
     //pause screen
     if (paused && !gameOver) {
@@ -284,12 +243,7 @@ function draw() {
 
         context.fillStyle = "white";
         context.font = "45px Arial";
-
-        context.fillText(
-            "PAUSED",
-            boardWidth / 2 - 100,
-            boardHeight / 2
-        );
+        context.fillText("PAUSED", boardWidth / 2 - 100, boardHeight / 2);
     }
 
     //game over screen
@@ -299,37 +253,41 @@ function draw() {
         context.fillRect(0, 0, boardWidth, boardHeight);
 
         context.fillStyle = "white";
-
         context.font = "50px Arial";
-
-        context.fillText(
-            "GAME OVER",
-            boardWidth / 2 - 170,
-            boardHeight / 2
-        );
+        context.fillText("GAME OVER", boardWidth / 2 - 130, boardHeight / 2);
 
         context.font = "25px Arial";
+        context.fillText("Final Score : " + score, boardWidth / 2 - 90, boardHeight / 2 + 50);
+    }
 
-        context.fillText(
-            "Final Score : " + score,
-            boardWidth / 2 - 100,
-            boardHeight / 2 + 50
-        );
+    //win screen
+    if (gameWon) {
+
+        context.fillStyle = "rgba(0,180,0,0.9)";
+        context.fillRect(0, 0, boardWidth, boardHeight);
+
+        context.fillStyle = "white";
+        context.font = "50px Arial";
+        context.fillText("YOU WIN!", boardWidth / 2 - 100, boardHeight / 2);
+
+        context.font = "25px Arial";
+        context.fillText("Final Score : " + score, boardWidth / 2 - 90, boardHeight / 2 + 50);
+
+        context.font = "18px Arial";
+        context.fillText("Press Start to Play Again", boardWidth / 2 - 105, boardHeight / 2 + 90);
     }
 }
 
 function move() {
 
-    //queued turning system
+    // Queued turning system for pacman
     if (pacman.nextDirection) {
 
         const oldDirection = pacman.direction;
-
         const oldVX = pacman.velocityX;
         const oldVY = pacman.velocityY;
 
         pacman.direction = pacman.nextDirection;
-
         pacman.updateVelocity();
 
         pacman.x += pacman.velocityX;
@@ -338,9 +296,7 @@ function move() {
         let blocked = false;
 
         for (let wall of walls.values()) {
-
             if (collision(pacman, wall)) {
-
                 blocked = true;
                 break;
             }
@@ -350,63 +306,78 @@ function move() {
         pacman.y -= pacman.velocityY;
 
         if (blocked) {
-
             pacman.direction = oldDirection;
-
             pacman.velocityX = oldVX;
             pacman.velocityY = oldVY;
         }
     }
 
-    //update image
-    if (pacman.direction == 'U') {
-        pacman.image = pacmanUpImage;
-    }
-
-    else if (pacman.direction == 'D') {
-        pacman.image = pacmanDownImage;
-    }
-
-    else if (pacman.direction == 'L') {
-        pacman.image = pacmanLeftImage;
-    }
-
-    else if (pacman.direction == 'R') {
-        pacman.image = pacmanRightImage;
-    }
+    //update pacman image
+    if (pacman.direction == 'U')      pacman.image = pacmanUpImage;
+    else if (pacman.direction == 'D') pacman.image = pacmanDownImage;
+    else if (pacman.direction == 'L') pacman.image = pacmanLeftImage;
+    else if (pacman.direction == 'R') pacman.image = pacmanRightImage;
 
     //move pacman
     pacman.x += pacman.velocityX;
     pacman.y += pacman.velocityY;
 
-    //wall collision
+    //pacman wall collision
     for (let wall of walls.values()) {
-
         if (collision(pacman, wall)) {
-
             pacman.x -= pacman.velocityX;
             pacman.y -= pacman.velocityY;
-
             break;
         }
     }
 
+    //pacman board boundary
+    if (pacman.x < 0) pacman.x = 0;
+    if (pacman.x + pacman.width > boardWidth) pacman.x = boardWidth - pacman.width;
+    if (pacman.y < 0) pacman.y = 0;
+    if (pacman.y + pacman.height > boardHeight) pacman.y = boardHeight - pacman.height;
+
     //ghost movement
     for (let ghost of ghosts.values()) {
 
+        //pacman collision check
+        if (collision(ghost, pacman)) {
+            lives--;
+            if (lives <= 0) {
+                gameOver = true;
+                return;
+            }
+            resetPositions();
+            break;
+        }
+
+        // Helper: test if ghost would be blocked in a given direction WITHOUT moving it
+        function canMove(dir) {
+            const speed = 2;
+            const vx = (dir === 'L') ? -speed : (dir === 'R') ? speed : 0;
+            const vy = (dir === 'U') ? -speed : (dir === 'D') ? speed : 0;
+            const nx = ghost.x + vx;
+            const ny = ghost.y + vy;
+            if (nx <= 0 || nx + ghost.width >= boardWidth) return false;
+            for (let wall of walls.values()) {
+                if (nx < wall.x + wall.width && nx + ghost.width > wall.x &&
+                    ny < wall.y + wall.height && ny + ghost.height > wall.y) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Move ghost one step
         ghost.x += ghost.velocityX;
         ghost.y += ghost.velocityY;
 
+        // Check wall collision
         let hitWall = false;
-
         for (let wall of walls.values()) {
-
-            if (
-                collision(ghost, wall) ||
-                ghost.x <= 0 ||
-                ghost.x + ghost.width >= boardWidth
-            ) {
-
+            if (collision(ghost, wall) || ghost.x <= 0 || ghost.x + ghost.width >= boardWidth) {
+                ghost.x -= ghost.velocityX;
+                ghost.y -= ghost.velocityY;
                 hitWall = true;
                 break;
             }
@@ -414,28 +385,37 @@ function move() {
 
         if (hitWall) {
 
-            ghost.x -= ghost.velocityX;
-            ghost.y -= ghost.velocityY;
-
-            const newDirection =
-                directions[Math.floor(Math.random() * 4)];
-
-            ghost.updateDirection(newDirection);
-        }
-
-        //pacman collision
-        if (collision(ghost, pacman)) {
-
-            lives--;
-
-            if (lives <= 0) {
-
-                gameOver = true;
+            // Shuffle directions, pick first unblocked one
+            const shuffled = [...directions].sort(() => Math.random() - 0.5);
+            for (const dir of shuffled) {
+                if (canMove(dir)) {
+                    ghost.updateDirection(dir);
+                    // updateDirection moves ghost one step internally — undo that
+                    ghost.x -= ghost.velocityX;
+                    ghost.y -= ghost.velocityY;
+                    break;
+                }
             }
 
-            resetPositions();
+        } else {
 
-            break;
+            // At an intersection: find all open non-reverse directions
+            const opposite = { 'U': 'D', 'D': 'U', 'L': 'R', 'R': 'L' };
+            const openDirs = directions.filter(d => d !== opposite[ghost.direction] && canMove(d));
+
+            // Turn 30% of the time at intersections, preferring perpendicular dirs for board coverage
+            if (openDirs.length >= 2 && Math.random() < 0.3) {
+
+                const perpendicular = openDirs.filter(d => d !== ghost.direction);
+                const chosen = perpendicular.length > 0
+                    ? perpendicular[Math.floor(Math.random() * perpendicular.length)]
+                    : openDirs[Math.floor(Math.random() * openDirs.length)];
+
+                ghost.updateDirection(chosen);
+                // updateDirection moves ghost one step internally — undo that
+                ghost.x -= ghost.velocityX;
+                ghost.y -= ghost.velocityY;
+            }
         }
     }
 
@@ -443,88 +423,57 @@ function move() {
     let foodEaten = null;
 
     for (let food of foods.values()) {
-
         if (collision(pacman, food)) {
-
             foodEaten = food;
-
             score += 10;
-
             break;
         }
     }
 
     if (foodEaten) {
-
         foods.delete(foodEaten);
     }
 
-    //next level
+    //win condition
     if (foods.size == 0) {
-
-        loadMap();
-        resetPositions();
+        gameWon = true;
     }
 }
 
 function movePacman(e) {
 
-
-    if (e.code == "ArrowUp" || e.code == "KeyW") {
-
-        setDirection('U');
-    }
-
-    else if (e.code == "ArrowDown" || e.code == "KeyS") {
-
-        setDirection('D');
-    }
-
-    else if (e.code == "ArrowLeft" || e.code == "KeyA") {
-
-        setDirection('L');
-    }
-
-    else if (e.code == "ArrowRight" || e.code == "KeyD") {
-
-        setDirection('R');
-    }
+    if (e.code == "ArrowUp"    || e.code == "KeyW") setDirection('U');
+    else if (e.code == "ArrowDown"  || e.code == "KeyS") setDirection('D');
+    else if (e.code == "ArrowLeft"  || e.code == "KeyA") setDirection('L');
+    else if (e.code == "ArrowRight" || e.code == "KeyD") setDirection('R');
 }
 
 function setDirection(dir) {
 
     pacman.nextDirection = dir;
 
-    if (dir == 'U') {
-        pacman.image = pacmanUpImage;
-    }
-
-    else if (dir == 'D') {
-        pacman.image = pacmanDownImage;
-    }
-
-    else if (dir == 'L') {
-        pacman.image = pacmanLeftImage;
-    }
-
-    else if (dir == 'R') {
-        pacman.image = pacmanRightImage;
-    }
+    if (dir == 'U')      pacman.image = pacmanUpImage;
+    else if (dir == 'D') pacman.image = pacmanDownImage;
+    else if (dir == 'L') pacman.image = pacmanLeftImage;
+    else if (dir == 'R') pacman.image = pacmanRightImage;
 }
 
 function startGame() {
 
-    //restart after game over
     if (gameOver) {
-
         loadMap();
-
         resetPositions();
-
         score = 0;
         lives = 3;
-
         gameOver = false;
+    }
+
+    if (gameWon) {
+        loadMap();
+        resetPositions();
+        score = 0;
+        lives = 3;
+        gameWon = false;
     }
 
     gameStarted = true;
@@ -532,7 +481,6 @@ function startGame() {
 }
 
 function pauseGame() {
-
     paused = !paused;
 }
 
@@ -542,26 +490,14 @@ function drawStartScreen() {
     context.fillRect(0, 0, boardWidth, boardHeight);
 
     context.fillStyle = "#00ffff";
-
     context.font = "45px Arial";
-
-    context.fillText(
-        "PACMAN",
-        boardWidth / 2 - 100,
-        boardHeight / 2 - 20
-    );
+    context.fillText("PACMAN", boardWidth / 2 - 100, boardHeight / 2 - 20);
 
     context.font = "22px Arial";
-
-    context.fillText(
-        "Press Start Button",
-        boardWidth / 2 - 100,
-        boardHeight / 2 + 30
-    );
+    context.fillText("Press Start Button", boardWidth / 2 - 100, boardHeight / 2 + 30);
 }
 
 function collision(a, b) {
-
     return (
         a.x < b.x + b.width &&
         a.x + a.width > b.x &&
@@ -573,19 +509,14 @@ function collision(a, b) {
 function resetPositions() {
 
     pacman.reset();
-
     pacman.velocityX = 0;
     pacman.velocityY = 0;
 
     for (let ghost of ghosts.values()) {
-
         ghost.reset();
-
-        const newDirection =
-            directions[Math.floor(Math.random() * 4)];
-
-        ghost.updateDirection(newDirection);
     }
+
+    spawnGhosts();
 }
 
 class Block {
@@ -612,9 +543,22 @@ class Block {
 
     updateDirection(direction) {
 
+        const prevDirection = this.direction;
         this.direction = direction;
-
         this.updateVelocity();
+
+        this.x += this.velocityX;
+        this.y += this.velocityY;
+
+        for (let wall of walls.values()) {
+            if (collision(this, wall)) {
+                this.x -= this.velocityX;
+                this.y -= this.velocityY;
+                this.direction = prevDirection;
+                this.updateVelocity();
+                return;
+            }
+        }
     }
 
     updateVelocity() {
@@ -622,32 +566,24 @@ class Block {
         const speed = 2;
 
         if (this.direction == 'U') {
-
             this.velocityX = 0;
             this.velocityY = -speed;
         }
-
         else if (this.direction == 'D') {
-
             this.velocityX = 0;
             this.velocityY = speed;
         }
-
         else if (this.direction == 'L') {
-
             this.velocityX = -speed;
             this.velocityY = 0;
         }
-
         else if (this.direction == 'R') {
-
             this.velocityX = speed;
             this.velocityY = 0;
         }
     }
 
     reset() {
-
         this.x = this.startX;
         this.y = this.startY;
     }
