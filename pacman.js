@@ -489,12 +489,39 @@ function drawStartScreen() {
     context.fillStyle = "black";
     context.fillRect(0, 0, boardWidth, boardHeight);
 
+    // Title
     context.fillStyle = "#00ffff";
-    context.font = "45px Arial";
-    context.fillText("PACMAN", boardWidth / 2 - 100, boardHeight / 2 - 20);
+    context.font = "bold 45px Arial";
+    context.textAlign = "center";
+    context.fillText("PACMAN", boardWidth / 2, boardHeight / 2 - 60);
 
+    // Press Start
     context.font = "22px Arial";
-    context.fillText("Press Start Button", boardWidth / 2 - 100, boardHeight / 2 + 30);
+    context.fillStyle = "white";
+    context.fillText("Press Start to Play", boardWidth / 2, boardHeight / 2 - 15);
+
+    // Divider line
+    context.strokeStyle = "#00ffff";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(boardWidth / 2 - 110, boardHeight / 2 + 5);
+    context.lineTo(boardWidth / 2 + 110, boardHeight / 2 + 5);
+    context.stroke();
+
+    // Instructions heading
+    context.fillStyle = "#00ffff";
+    context.font = "bold 16px Arial";
+    context.fillText("HOW TO PLAY", boardWidth / 2, boardHeight / 2 + 30);
+
+    // Mobile instruction
+    context.fillStyle = "#aaaaaa";
+    context.font = "14px Arial";
+    context.fillText("📱 Mobile: Use on-screen arrow buttons", boardWidth / 2, boardHeight / 2 + 58);
+
+    // PC instruction
+    context.fillText("💻 PC: W  A  S  D  or  Arrow Keys", boardWidth / 2, boardHeight / 2 + 82);
+
+    context.textAlign = "left"; // reset to default
 }
 
 function collision(a, b) {

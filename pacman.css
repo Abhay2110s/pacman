@@ -37,6 +37,7 @@ body{
     max-height:80vh;
 }
 
+/* Controls */
 .controls{
     display:flex;
     flex-direction:column;
@@ -103,5 +104,15 @@ body{
 
     .controls{
         margin-left:30px;
+    }
+
+    /* make instructions fit better on desktop */
+    .instructions{
+        position:absolute;
+        top:10px;
+        left:50%;
+        /* transform:translateX(-50%); */
+        font-size:20px;
+        max-width:500px;
     }
 }
